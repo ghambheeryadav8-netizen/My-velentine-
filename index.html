@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Special Someone ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --pink: #ff4d6d; --light-pink: #ffccd5; }
+        body { margin: 0; padding: 0; background: #fff0f3; font-family: 'Arial', sans-serif; overflow-x: hidden; text-align: center; }
+        
+        /* Section Styling */
+        section { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; display: none; }
+        .active { display: flex; }
+
+        /* Game Styling */
+        #game-canvas { background: white; border: 2px solid var(--pink); border-radius: 10px; cursor: crosshair; }
+        .score { font-size: 24px; color: var(--pink); font-weight: bold; }
+
+        /* Envelope Styling */
+        .envelope-wrapper { position: relative; cursor: pointer; transform: scale(1.5); margin-top: 50px;}
+        .envelope { position: relative; width: 200px; height: 130px; background: #f08080; border-radius: 0 0 5px 5px; }
+        .envelope::before { content: ""; position: absolute; top: 0; z-index: 2; border-left: 100px solid transparent; border-right: 100px solid transparent; border-top: 70px solid #f08080; transform-origin: top; transition: all 0.5s; }
+        .open.envelope::before { transform: rotateX(180deg); z-index: 0; }
+        .letter { position: absolute; bottom: 0; left: 10px; width: 180px; height: 110px; background: white; transition: all 0.5s; padding: 10px; box-sizing: border-box; font-size: 10px; text-align: left; }
+        .open .letter { bottom: 60px; height: 150px; z-index: 1; transform: scale(1.2); }
+
+        button { padding: 15px 30px; background: var(--pink); color: white; border: none; border-radius: 25px; cursor: pointer; font-size: 18px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <iframe id="song" style="display:none" width="0" height="0" src="https://www.youtube.com/embed/P8-9mRE_6To?autoplay=1" allow="autoplay"></iframe>
+
+    <section id="intro" class="active">
+        <h1>Hi My Love! ❤️</h1>
+        <p>Ek chota sa game khelte hain?</p>
+        <button onclick="nextSection('game')">Chalo Shuru Karein!</button>
+    </section>
+
+    <section id="game">
+        <div class="score">Score: <span id="scoreVal">0</span>/5</div>
+        <p>Catch 5 floating hearts to unlock your surprise!</p>
+        <canvas id="game-canvas"></canvas>
+    </section>
+
+    <section id="surprise">
+        <h2 id="finalTitle">Will you be my Valentine? ❤️</h2>
+        <div class="envelope-wrapper" id="envWrapper" onclick="openEnvelope()">
+            <div class="envelope" id="envBody">
+                <div class="letter">
+                    <p style="font-size: 14px; color: #d63384;"><b>Mere Khwaab Ke Naam,</b></p>
+                    <p>Tu hi meri duniya jahan ve... Is link ke zariye bas itna kehna tha ki tum mere liye bohot special ho. ❤️</p>
+                    <p align="right">~ Aapka Naam</p>
+                </div>
+            </div>
+        </div>
+        <p style="margin-top: 100px; color: #777;">(Envelope par click karke kholo)</p>
+    </section>
+
+    <script>
+        function nextSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'game') initGame();
+        }
+
+        // --- GAME LOGIC ---
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 300; canvas.height = 400;
+        let score = 0;
+        let hearts = [];
+
+        function initGame() {
+            const interval = setInterval(() => {
+                if(score >= 5) {
+                    clearInterval(interval);
+                    nextSection('surprise');
+                }
+                hearts.push({ x: Math.random()*280, y: 0, size: 20 });
+            }, 800);
+            updateGame();
+        }
+
+        function updateGame() {
+            ctx.clearRect(0, 0, 300, 400);
+            hearts.forEach((h, i) => {
+                h.y += 3;
+                ctx.font = h.size + "px Arial";
+                ctx.fillText("❤️", h.x, h.y);
+            });
+            requestAnimationFrame(updateGame);
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            hearts.forEach((h, i) => {
+                if(Math.abs(mouseX - h.x) < 30 && Math.abs(mouseY - h.y) < 30) {
+                    hearts.splice(i, 1);
+                    score++;
+                    document.getElementById('scoreVal').innerText = score;
+                }
+            });
+        });
+
+        // --- ENVELOPE LOGIC ---
+        function openEnvelope() {
+            document.getElementById('envBody').classList.add('open');
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+        }
+    </script>
+</body>
+</html>
